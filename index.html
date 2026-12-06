@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembukuan BUMDES CAHAYA MANDIRI</title>
+  <link rel="icon" type="image/jpeg" href="logo-bumdes.jpg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img src="logo-bumdes.jpg" alt="Logo BUMDes Cahaya Mandiri" class="brand-logo">
+      <div>
+        <h1 id="hdrBumdes">BUMDES CAHAYA MANDIRI</h1>
+        <p id="hdrSub">Desa Kutakembaran — Pembukuan Kas, Bagi Hasil, Aset &amp; Laporan Keuangan</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="period-bar">
+        <label for="selYear">Tahun:</label>
+        <select id="selYear"></select>
+        <label for="selMonth">Bulan:</label>
+        <select id="selMonth"></select>
+      </div>
+      <span id="saveBadge" class="save-badge">Memuat...</span>
+    </div>
+  </header>
+
+  <nav class="nav-tabs" aria-label="Menu Utama">
+    <button class="tab-btn active" data-tab="bku">1. Buku Kas Umum (BKU)</button>
+    <button class="tab-btn" data-tab="bagihasil">2. Bagi Hasil &amp; Honor</button>
+    <button class="tab-btn" data-tab="cadangan">3. Laba &amp; Dana Cadangan</button>
+    <button class="tab-btn" data-tab="aset">4. Aset &amp; Penyusutan</button>
+    <button class="tab-btn" data-tab="laporan">5. Laporan Keuangan</button>
+    <button class="tab-btn" data-tab="pengaturan">6. Pengaturan</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: BKU -->
+    <section id="tab-bku" class="tab-pane">
+      <div class="summary-grid" id="bkuSummaryCards"></div>
+
+      <div class="card no-print">
+        <div class="card-header">
+          <h2 class="card-title" id="bkuFormTitle">Tambah Transaksi BKU</h2>
+          <button type="button" class="btn btn-sm hidden" id="btnCancelEditTx">Batal Edit</button>
+        </div>
+        <form id="formTx" class="form-grid">
+          <input type="hidden" id="txEditId" value="">
+          <div class="field">
+            <label for="txTanggal">Tanggal (1-31)</label>
+            <input type="number" id="txTanggal" min="1" max="31" value="1" required>
+          </div>
+          <div class="field">
+            <label for="txTipe">Jenis Transaksi</label>
+            <select id="txTipe">
+              <option value="M">Pemasukan (Debet)</option>
+              <option value="K">Pengeluaran (Kredit)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="txNoBku">No. BKU</label>
+            <input type="text" id="txNoBku" placeholder="1/M atau 1/K" required>
+          </div>
+          <div class="field">
+            <label for="txKategori">Unit / Kategori</label>
+            <select id="txKategori">
+              <option value="BPSPAM">BPSPAM (Pamsimas)</option>
+              <option value="Beban Pelanggan BPSPAM">Beban Pelanggan BPSPAM</option>
+              <option value="Isi Ulang Galon">Isi Ulang Galon</option>
+              <option value="Air Kemasan Cup">Air Kemasan Cup</option>
+              <option value="Wifi &amp; Limbah">Wifi &amp; Barang Limbah</option>
+              <option value="Ayam Petelur">Ayam Petelur (Pendapatan)</option>
+              <option value="Operasional Ayam Petelur">Operasional Ayam Petelur</option>
+              <option value="Tabungan Cadangan Pulet">Tabungan Cadangan Pulet</option>
+              <option value="Gaji Pengurus">Gaji Pengurus &amp; Petugas</option>
+              <option value="Bagi Hasil Desa">Bagi Hasil Desa (PADes)</option>
+              <option value="Pajak PPh 0,5%">Pajak PPh 0,5%</option>
+              <option value="Perbaikan &amp; Sparepart">Perbaikan &amp; Sparepart</option>
+              <option value="Listrik">Biaya Listrik</option>
+              <option value="Administrasi">Administrasi Perkantoran</option>
+              <option value="Konsumsi Rapat">Konsumsi Rapat</option>
+              <option value="Transportasi">Transportasi / SPPD</option>
+              <option value="Operasional Lainnya">Operasional Lainnya</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label for="txUraian">Uraian Transaksi</label>
+            <input type="text" id="txUraian" placeholder="Contoh: Pemasukan Hasil Unit Usaha BPSPAM..." required>
+          </div>
+          <div class="field">
+            <label for="txJumlah">Nominal (Rp)</label>
+            <input type="number" id="txJumlah" min="0" step="0.5" placeholder="0" required>
+          </div>
+          <div class="field">
+            <label for="txKet">Keterangan (Opsional)</label>
+            <input type="text" id="txKet" placeholder="-">
+          </div>
+          <div class="field">
+            <button type="submit" class="btn btn-primary" id="btnSaveTx">Simpan Transaksi</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header no-print">
+          <div>
+            <h2 class="card-title">Buku Kas Umum (BKU)</h2>
+            <p class="helper-text">Saldo awal bulan otomatis diambil dari saldo akhir bulan sebelumnya.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="btnExportBkuCsv">Export Excel/CSV</button>
+            <button type="button" class="btn btn-primary" onclick="window.print()">Cetak BKU</button>
+          </div>
+        </div>
+
+        <div id="bkuPrintable">
+          <div class="doc-header">
+            <img src="logo-bumdes.jpg" alt="Logo BUMDes" class="doc-logo">
+            <h2 id="bkuDocTitle">BUKU KAS UMUM (BKU)</h2>
+            <h3 id="bkuDocOrg">BADAN USAHA MILIK DESA (BUMDES) CAHAYA MANDIRI</h3>
+            <p id="bkuDocPeriod">TAHUN 2026 — BULAN JANUARI</p>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="center" style="width:42px;">NO</th>
+                  <th class="center" style="width:60px;">TGL</th>
+                  <th>URAIAN</th>
+                  <th class="center" style="width:80px;">NO. BKU</th>
+                  <th class="num" style="width:130px;">DEBET (Rp)</th>
+                  <th class="num" style="width:130px;">KREDIT (Rp)</th>
+                  <th style="width:150px;">KETERANGAN</th>
+                  <th class="center action-col" style="width:110px;">AKSI</th>
+                </tr>
+              </thead>
+              <tbody id="bkuTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="closing-box" id="bkuClosingBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BAGI HASIL & HONOR -->
+    <section id="tab-bagihasil" class="tab-pane hidden">
+      <div class="card no-print">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Hitung Pembagian Hasil Unit Usaha &amp; Honor Pengurus</h2>
+            <p class="helper-text">Angka pemasukan otomatis ditarik dari BKU bulan terpilih (atau bisa diubah manual di bawah).</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="btnPullBkuBagiHasil">Ambil Ulang dari BKU</button>
+            <button type="button" class="btn btn-primary" onclick="window.print()">Cetak Pembagian &amp; Honor</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <h3 style="margin-top:0; font-size:14px;">1. Pendapatan Unit Usaha (Galon, BPSPAM, Cup, Wifi)</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label>Unit Usaha Galon (Rp)</label>
+                <input type="number" id="bhGalon" min="0" value="0">
+              </div>
+              <div class="field">
+                <label>Unit Usaha BPSPAM/Pamsimas (Rp)</label>
+                <input type="number" id="bhBpspam" min="0" value="0">
+              </div>
+              <div class="field">
+                <label>Unit Air Kemasan Cup (Rp)</label>
+                <input type="number" id="bhCup" min="0" value="0">
+              </div>
+              <div class="field">
+                <label>Bagi Hasil Wifi &amp; Limbah (Rp)</label>
+                <input type="number" id="bhWifi" min="0" value="0">
+              </div>
+              <div class="field">
+                <label>Uang Beban Pelanggan BPSPAM (Rp)</label>
+                <input type="number" id="bhBeban" min="0" value="0">
+              </div>
+              <div class="field">
+                <label>Skema Persentase (Desa : Gaji)</label>
+                <select id="bhSkema">
+                  <option value="70">70% Desa/Cadangan : 30% Gaji</option>
+                  <option value="60">60% Desa/Cadangan : 40% Gaji</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin-top:0; font-size:14px;">2. Gaji Petugas Lapangan BPSPAM &amp; Opsi Alokasi</h3>
+            <div class="form-grid" id="bhPetugasInputs"></div>
+            <div style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap; font-size:13px;">
+              <label><input type="checkbox" id="bhPakaiKes"> Aktifkan Dana Kesejahteraan (10%)</label>
+              <label><input type="checkbox" id="bhPakaiSos"> Aktifkan Dana Sosial (10%)</label>
+            </div>
+            <p class="helper-text">Jika Dana Kesejahteraan / Sosial tidak dicentang, porsinya dialihkan ke honor pengurus inti sesuai pola template.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="bagiHasilOutput"></div>
+    </section>
+
+    <!-- TAB 3: DANA CADANGAN & LABA DESA -->
+    <section id="tab-cadangan" class="tab-pane hidden">
+      <div class="card no-print">
+        <div class="card-header">
+          <h2 class="card-title">Buku Pembantu Laba Desa &amp; Dana Cadangan</h2>
+          <button type="button" class="btn btn-primary" onclick="window.print()">Cetak Buku Dana</button>
+        </div>
+        <div class="sub-tabs" id="cadanganSubTabs"></div>
+        <form id="formCadangan" class="form-grid">
+          <div class="field">
+            <label for="cadBulan">Bulan</label>
+            <input type="text" id="cadBulan" placeholder="Contoh: Januari" required>
+          </div>
+          <div class="field span-2">
+            <label for="cadUraian">Uraian</label>
+            <input type="text" id="cadUraian" placeholder="Pemasukan / Pengeluaran pos dana..." required>
+          </div>
+          <div class="field">
+            <label for="cadTipe">Jenis</label>
+            <select id="cadTipe">
+              <option value="D">Pemasukan (Debet)</option>
+              <option value="K">Pengeluaran (Kredit)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cadJumlah">Nominal (Rp)</label>
+            <input type="number" id="cadJumlah" min="0" step="0.5" required>
+          </div>
+          <div class="field">
+            <button type="submit" class="btn btn-primary">Tambah Mutasi</button>
+          </div>
+        </form>
+      </div>
+      <div class="card" id="cadanganContent"></div>
+    </section>
+
+    <!-- TAB 4: ASET & PENYUSUTAN -->
+    <section id="tab-aset" class="tab-pane hidden">
+      <div class="card no-print">
+        <div class="card-header">
+          <h2 class="card-title" id="asetFormTitle">Tambah Aset dalam Pengelolaan</h2>
+          <button type="button" class="btn btn-sm hidden" id="btnCancelEditAsset">Batal Edit</button>
+        </div>
+        <form id="formAsset" class="form-grid">
+          <input type="hidden" id="asEditId" value="">
+          <div class="field span-2">
+            <label for="asNama">Nama Aset / Jenis Aktiva</label>
+            <input type="text" id="asNama" placeholder="Contoh: Peralatan Mesin Galon" required>
+          </div>
+          <div class="field">
+            <label for="asTahun">Tahun Perolehan</label>
+            <input type="number" id="asTahun" min="2000" max="2099" value="2026" required>
+          </div>
+          <div class="field">
+            <label for="asHarga">Harga Perolehan (Rp)</label>
+            <input type="number" id="asHarga" min="0" required>
+          </div>
+          <div class="field">
+            <label for="asTarif">Tarif Penyusutan (%)</label>
+            <input type="number" id="asTarif" min="0" max="100" step="0.5" value="10" required>
+          </div>
+          <div class="field">
+            <label for="asKelompok">Kelompok Neraca</label>
+            <select id="asKelompok">
+              <option value="Bangunan">Bangunan</option>
+              <option value="Kendaraan">Kendaraan</option>
+              <option value="Peralatan Komputer">Peralatan Komputer</option>
+              <option value="Aktiva Tetap Lainnya">Aktiva Tetap Lainnya</option>
+              <option value="Tanah">Tanah</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="asKet">Sumber / Keterangan</label>
+            <input type="text" id="asKet" placeholder="Dana Desa / Kas Bumdes">
+          </div>
+          <div class="field">
+            <button type="submit" class="btn btn-primary" id="btnSaveAsset">Simpan Aset</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card" id="asetContent"></div>
+    </section>
+
+    <!-- TAB 5: LAPORAN KEUANGAN -->
+    <section id="tab-laporan" class="tab-pane hidden">
+      <div class="card no-print">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Laporan Keuangan Tahunan</h2>
+            <p class="helper-text">Otomatis dirangkum dari seluruh transaksi BKU dan Daftar Aset tahun terpilih.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="btnExportReportCsv">Export CSV</button>
+            <button type="button" class="btn btn-primary" onclick="window.print()">Cetak Laporan</button>
+          </div>
+        </div>
+        <div class="sub-tabs" id="laporanSubTabs">
+          <button class="sub-tab-btn active" data-report="rekap">Rekap Unit Usaha (Jan-Des)</button>
+          <button class="sub-tab-btn" data-report="labarugi">Laporan Laba Rugi</button>
+          <button class="sub-tab-btn" data-report="neraca">Neraca</button>
+          <button class="sub-tab-btn" data-report="aruskas">Laporan Arus Kas</button>
+        </div>
+      </div>
+
+      <div class="card" id="laporanContent"></div>
+    </section>
+
+    <!-- TAB 6: PENGATURAN & BACKUP -->
+    <section id="tab-pengaturan" class="tab-pane hidden">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Identitas BUMDes &amp; Pengurus</h2>
+          </div>
+          <form id="formProfile" class="form-grid">
+            <div class="field span-2">
+              <label>Nama Lembaga</label>
+              <input type="text" id="setNamaBumdes" required>
+            </div>
+            <div class="field">
+              <label>Nama BUMDes</label>
+              <input type="text" id="setSubNama" required>
+            </div>
+            <div class="field">
+              <label>Desa / Tempat TTD</label>
+              <input type="text" id="setDesa" required>
+            </div>
+            <div class="field">
+              <label>Direktur BUMDes</label>
+              <input type="text" id="setDirektur" required>
+            </div>
+            <div class="field">
+              <label>Sekretaris</label>
+              <input type="text" id="setSekretaris" required>
+            </div>
+            <div class="field">
+              <label>Bendahara</label>
+              <input type="text" id="setBendahara" required>
+            </div>
+            <div class="field">
+              <label>Kepala Unit BPSPAM</label>
+              <input type="text" id="setKepalaBpspam" required>
+            </div>
+            <div class="field">
+              <label>Penasihat</label>
+              <input type="text" id="setPenasihat" required>
+            </div>
+            <div class="field">
+              <label>Pengawas</label>
+              <input type="text" id="setPengawas" required>
+            </div>
+            <div class="field span-2">
+              <button type="submit" class="btn btn-primary">Simpan Profil Pengurus</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Saldo Awal Tahun, Tambah Tahun &amp; Backup</h2>
+          </div>
+          <form id="formYearSetting" class="form-grid" style="margin-bottom:16px;">
+            <div class="field">
+              <label>Saldo Awal Kas Tahun Ini (Rp)</label>
+              <input type="number" id="setSaldoAwalTahun" step="0.5" required>
+            </div>
+            <div class="field">
+              <label>Modal Usaha Awal Neraca (Rp)</label>
+              <input type="number" id="setModalAwal" step="0.5" required>
+            </div>
+            <div class="field">
+              <button type="submit" class="btn btn-primary">Simpan Angka Awal</button>
+            </div>
+          </form>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
+
+          <div class="form-grid" style="margin-bottom:16px;">
+            <div class="field">
+              <label>Buat Tahun Buku Baru</label>
+              <input type="number" id="newYearInput" min="2020" max="2099" value="2027">
+            </div>
+            <div class="field">
+              <button type="button" class="btn btn-secondary" id="btnAddYear">+ Tambah Tahun Buku</button>
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:14px 0;">
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary" id="btnBackupJson">Download Backup (.json)</button>
+            <label class="btn" style="cursor:pointer;">
+              Restore Backup (.json)
+              <input type="file" id="fileRestoreJson" accept=".json" class="hidden">
+            </label>
+            <button type="button" class="btn btn-danger" id="btnResetSeed">Reset ke Data Template Awal</button>
+          </div>
+          <p class="helper-text" style="margin-top:8px;">Semua perubahan otomatis tersimpan di folder <code>data/bumdes-data.json</code> (saat dijalankan lewat <code>Start-BUMDES.bat</code>) dan juga di browser.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="seed.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
